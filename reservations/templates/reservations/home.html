@@ -1,0 +1,182 @@
+{% extends 'reservations/base.html' %}
+
+{% block title %}HôtelManager — Système de réservation hôtelière{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ──────────────────────────────────────────── -->
+<section class="hero-bg" style="min-height:520px; display:flex; align-items:center;">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="animate-in">
+                    <span style="display:inline-flex;align-items:center;gap:8px;background:rgba(201,145,61,.2);color:var(--gold-light);font-size:.78rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:6px 14px;border-radius:99px;margin-bottom:20px;">
+                        <i class="bi bi-star-fill"></i>Système de gestion hôtelière
+                    </span>
+                    <h1 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;color:white;line-height:1.15;letter-spacing:-1px;margin-bottom:20px;">
+                        Gérez vos hôtels<br>
+                        <span style="color:var(--gold-light);">avec élégance</span>
+                    </h1>
+                    <p style="color:rgba(255,255,255,.7);font-size:1.05rem;margin-bottom:32px;line-height:1.7;max-width:480px;">
+                        Hôtels, chambres et réservations centralisés dans une interface moderne, rapide et intuitive.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="btn btn-gold btn-lg">
+                            <i class="bi bi-grid-1x2-fill"></i>Tableau de bord
+                        </a>
+                        <a href="{% url 'reservation_create' %}" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:500;display:inline-flex;align-items:center;gap:8px;transition:all .2s;" 
+                           onmouseover="this.style.background='rgba(255,255,255,.2)'" 
+                           onmouseout="this.style.background='rgba(255,255,255,.1)'">
+                            <i class="bi bi-calendar-plus"></i>Nouvelle réservation
+                        </a>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-gold btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i>Se connecter
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <div style="position:relative;display:inline-block;">
+                    <!-- Floating stat cards decoration -->
+                    <div style="background:white;border-radius:16px;padding:20px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:inline-block;transform:rotate(-2deg);">
+                        <div style="display:flex;align-items:center;gap:16px;">
+                            <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:white;">
+                                <i class="bi bi-building-fill"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:1.6rem;font-weight:800;color:var(--navy);line-height:1;">{{ hotels|length }}</div>
+                                <div style="font-size:.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Hôtels enregistrés</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background:white;border-radius:16px;padding:16px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:block;margin-top:-10px;margin-left:40px;transform:rotate(1.5deg);">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="width:36px;height:36px;background:var(--emerald-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--emerald);">
+                                <i class="bi bi-calendar-check-fill"></i>
+                            </div>
+                            <div style="font-size:.85rem;font-weight:600;color:var(--navy);">Réservation confirmée</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Fonctionnalités ───────────────────────────────────────── -->
+<section style="background:white;padding:72px 0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 style="font-size:1.75rem;font-weight:800;color:var(--navy);letter-spacing:-.5px;margin-bottom:10px;">
+                Tout ce dont vous avez besoin
+            </h2>
+            <p style="color:var(--text-secondary);max-width:500px;margin:0 auto;font-size:.95rem;">
+                Une plateforme complète pour gérer votre établissement hôtelier.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card card-hover h-100" style="padding:28px;">
+                    <div class="feature-icon-wrap" style="background:rgba(30,58,95,.08);color:var(--navy);margin-bottom:16px;width:52px;height:52px;border-radius:14px;">
+                        <i class="bi bi-building" style="font-size:1.4rem;"></i>
+                    </div>
+                    <h5 style="font-weight:700;color:var(--navy);margin-bottom:8px;">Gestion des Hôtels</h5>
+                    <p style="color:var(--text-secondary);font-size:.875rem;line-height:1.7;margin:0;">
+                        Ajoutez vos établissements avec photos, descriptions, localisation et classement par étoiles.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-hover h-100" style="padding:28px;">
+                    <div class="feature-icon-wrap" style="background:var(--emerald-bg);color:var(--emerald);margin-bottom:16px;width:52px;height:52px;border-radius:14px;">
+                        <i class="bi bi-door-closed" style="font-size:1.4rem;"></i>
+                    </div>
+                    <h5 style="font-weight:700;color:var(--navy);margin-bottom:8px;">Gestion des Chambres</h5>
+                    <p style="color:var(--text-secondary);font-size:.875rem;line-height:1.7;margin:0;">
+                        Configurez vos chambres avec types, tarifs et disponibilités mises à jour en temps réel.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-hover h-100" style="padding:28px;">
+                    <div class="feature-icon-wrap" style="background:var(--gold-bg);color:var(--gold);margin-bottom:16px;width:52px;height:52px;border-radius:14px;">
+                        <i class="bi bi-calendar-check" style="font-size:1.4rem;"></i>
+                    </div>
+                    <h5 style="font-weight:700;color:var(--navy);margin-bottom:8px;">Réservations</h5>
+                    <p style="color:var(--text-secondary);font-size:.875rem;line-height:1.7;margin:0;">
+                        Créez et suivez les réservations avec détection automatique des conflits de dates.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Hôtels mis en avant ────────────────────────────────────── -->
+{% if hotels %}
+<section style="padding:72px 0 80px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h2 style="font-size:1.75rem;font-weight:800;color:var(--navy);letter-spacing:-.5px;margin:0 0 6px;">
+                    Nos Établissements
+                </h2>
+                <p style="color:var(--text-secondary);margin:0;font-size:.9rem;">
+                    Découvrez nos hôtels disponibles
+                </p>
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'hotel_list' %}" class="btn btn-outline-primary">
+                Voir tous <i class="bi bi-arrow-right"></i>
+            </a>
+            {% endif %}
+        </div>
+        <div class="row g-4">
+            {% for hotel in hotels %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-hover h-100 hotel-card">
+                    {% if hotel.image %}
+                    <img src="{{ hotel.image.url }}" class="hotel-img w-100" alt="{{ hotel.nom }}">
+                    {% else %}
+                    <div class="hotel-img-placeholder w-100">
+                        <i class="bi bi-building-fill"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column" style="padding:20px;">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 style="font-weight:700;color:var(--navy);margin:0;font-size:.95rem;">{{ hotel.nom }}</h5>
+                            <span class="hotel-stars" style="font-size:.85rem;letter-spacing:2px;">
+                                {% for i in "12345" %}{% if forloop.counter <= hotel.etoiles %}★{% else %}☆{% endif %}{% endfor %}
+                            </span>
+                        </div>
+                        <p style="color:var(--text-secondary);font-size:.825rem;margin-bottom:10px;">
+                            <i class="bi bi-geo-alt me-1" style="color:var(--navy);"></i>{{ hotel.ville }}
+                        </p>
+                        {% if hotel.description %}
+                        <p style="color:var(--text-muted);font-size:.825rem;line-height:1.6;flex:1;">
+                            {{ hotel.description|truncatechars:90 }}
+                        </p>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top:1px solid var(--border);">
+                            <span class="badge badge-green">
+                                <i class="bi bi-door-open me-1"></i>{{ hotel.get_chambres_disponibles }} libre(s)
+                            </span>
+                            {% if user.is_authenticated %}
+                            <a href="{% url 'hotel_detail' hotel.pk %}" class="btn btn-primary btn-sm">
+                                Voir <i class="bi bi-arrow-right"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

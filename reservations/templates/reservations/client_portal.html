@@ -1,0 +1,19 @@
+{% extends 'reservations/base_auth.html' %}
+{% block title %}Mon compte — HôtelManager{% endblock %}
+{% block page_title %}Mon compte{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto animate-in">
+    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+        <div class="w-16 h-16 bg-navy/10 rounded-2xl flex items-center justify-center text-navy text-3xl mx-auto mb-4">
+            <i class="bi bi-person-heart"></i>
+        </div>
+        <h1 class="text-xl font-bold text-navy mb-2">Espace client</h1>
+        <p class="text-slate-500 text-sm mb-6">
+            Bienvenue, <strong>{{ request.user.first_name|default:request.user.username }}</strong>.
+            La réservation en ligne et l’historique de vos séjours seront disponibles dans une prochaine étape du projet.
+        </p>
+        <p class="text-xs text-slate-400">Phase 4 — interface publique et tunnel de réservation.</p>
+    </div>
+</div>
+{% endblock %}

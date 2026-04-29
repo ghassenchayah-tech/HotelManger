@@ -1,0 +1,43 @@
+{% extends "emails/base_email.html" %}
+{% block content %}
+<h2 style="margin:0 0 16px;color:#1e3a5f;font-size:20px;">Votre réservation a été mise à jour</h2>
+<p style="margin:0 0 16px;">Bonjour, le statut de votre réservation #{{ reservation.pk }} a changé.</p>
+
+<p style="margin:0 0 20px;font-size:15px;">
+  <span style="text-decoration:line-through;color:#9ca3af;">{{ ancien_statut_display }}</span>
+  <span style="margin:0 8px;color:#9ca3af;">→</span>
+  {% if nouveau_statut == 'en_attente' %}
+  <strong style="color:#d97706;">{{ nouveau_statut_display }}</strong>
+  {% elif nouveau_statut == 'confirmee' %}
+  <strong style="color:#16a34a;">{{ nouveau_statut_display }}</strong>
+  {% elif nouveau_statut == 'annulee' %}
+  <strong style="color:#dc2626;">{{ nouveau_statut_display }}</strong>
+  {% elif nouveau_statut == 'terminee' %}
+  <strong style="color:#6b7280;">{{ nouveau_statut_display }}</strong>
+  {% else %}
+  <strong style="color:#2563eb;">{{ nouveau_statut_display }}</strong>
+  {% endif %}
+</p>
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       style="background:#f0f4ff;border-radius:6px;
+              border-left:4px solid #2563eb;margin:20px 0;">
+  <tr>
+    <td style="padding:16px 20px;">
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Hôtel :</strong> {{ hotel.nom }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Chambre :</strong> {{ reservation.chambre.numero }} — {{ reservation.chambre.get_type_chambre_display }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Arrivée :</strong> {{ reservation.date_debut|date:"d/m/Y" }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Départ :</strong> {{ reservation.date_fin|date:"d/m/Y" }}</p>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;">
+  <a href="{{ detail_url }}"
+     style="display:inline-block;background-color:#2563eb;color:#ffffff;
+            text-decoration:none;padding:14px 28px;border-radius:6px;
+            font-size:15px;font-weight:600;margin:24px 0;">
+    Voir ma réservation
+  </a>
+</p>
+{% endblock %}

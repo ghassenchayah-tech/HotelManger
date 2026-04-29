@@ -1,0 +1,40 @@
+{% extends 'reservations/base_auth.html' %}
+{% block title %}Confirmer la suppression — HôtelManager{% endblock %}
+{% block page_title %}Suppression{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto animate-in">
+    <div class="bg-white rounded-2xl border border-red-200 overflow-hidden shadow-sm">
+        <!-- Header danger -->
+        <div class="bg-red-50 border-b border-red-100 px-6 py-5 text-center">
+            <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center text-red-500 text-2xl mx-auto mb-3">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h2 class="font-extrabold text-red-700 text-lg">Confirmer la suppression</h2>
+            <p class="text-red-500 text-sm mt-1">Cette action est irréversible</p>
+        </div>
+
+        <div class="p-6 text-center">
+            <p class="text-slate-600 mb-1">Vous êtes sur le point de supprimer :</p>
+            <p class="font-bold text-slate-800 text-base mb-5 px-4 py-2 bg-slate-50 rounded-xl border border-slate-200">
+                <i class="bi bi-tag-fill text-red-400 mr-2"></i>{{ objet }}
+            </p>
+            <p class="text-slate-400 text-xs mb-6">Toutes les données associées seront définitivement perdues.</p>
+
+            <div class="flex gap-3 justify-center">
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="flex items-center gap-2 px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-xl transition-all">
+                        <i class="bi bi-trash3-fill"></i>Supprimer
+                    </button>
+                </form>
+                <a href="{% url retour_url %}"
+                   class="flex items-center gap-2 px-6 py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-sm rounded-xl no-underline transition-all">
+                    <i class="bi bi-x-lg"></i>Annuler
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

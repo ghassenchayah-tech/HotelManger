@@ -1,0 +1,116 @@
+{% extends 'reservations/base_auth.html' %}
+{% block title %}{{ titre }} — HôtelManager{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+    <nav class="flex items-center gap-2 text-xs text-slate-400 mb-5">
+        <a href="{% url 'hotel_list' %}" class="hover:text-navy no-underline transition-all">Hôtels</a>
+        <i class="bi bi-chevron-right text-[10px]"></i>
+        {% if hotel %}<a href="{% url 'hotel_detail' hotel.pk %}" class="hover:text-navy no-underline transition-all">{{ hotel.nom }}</a><i class="bi bi-chevron-right text-[10px]"></i>{% endif %}
+        <span class="text-slate-600 font-medium">{{ titre }}</span>
+    </nav>
+
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-in">
+        <!-- Header -->
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 border-l-4 border-l-navy">
+            <div class="w-9 h-9 bg-navy rounded-xl flex items-center justify-center text-white text-sm shrink-0">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            <div>
+                <div class="font-bold text-navy text-sm">{{ titre }}</div>
+                <div class="text-xs text-slate-400">Renseignez les informations de l'hôtel</div>
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate class="p-6">
+            {% csrf_token %}
+
+            <!-- Identité -->
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                <span class="flex-1 h-px bg-slate-100"></span>Identité<span class="flex-1 h-px bg-slate-100"></span>
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.nom.label }} <span class="text-red-500">*</span></label>
+                    {{ form.nom }}
+                    {% if form.nom.errors %}<p class="text-red-500 text-xs mt-1">{{ form.nom.errors|join:', ' }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.etoiles.label }}</label>
+                    {{ form.etoiles }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.ville.label }} <span class="text-red-500">*</span></label>
+                    {{ form.ville }}
+                    {% if form.ville.errors %}<p class="text-red-500 text-xs mt-1">{{ form.ville.errors|join:', ' }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.telephone.label }}</label>
+                    {{ form.telephone }}
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.adresse.label }} <span class="text-red-500">*</span></label>
+                    {{ form.adresse }}
+                </div>
+            </div>
+
+            <!-- Contact & Média -->
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                <span class="flex-1 h-px bg-slate-100"></span>Contact & Média<span class="flex-1 h-px bg-slate-100"></span>
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.email.label }}</label>
+                    {{ form.email }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.image.label }}</label>
+                    {{ form.image }}
+                    {% if hotel and hotel.image %}
+                    <div class="mt-2 flex items-center gap-2">
+                        <img src="{{ hotel.image.url }}" class="h-12 w-12 object-cover rounded-lg border border-slate-200" alt="">
+                        <span class="text-xs text-slate-400">Photo actuelle</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.description.label }}</label>
+                    {{ form.description }}
+                </div>
+            </div>
+
+            {% if form.manager %}
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                <span class="flex-1 h-px bg-slate-100"></span>Assignation<span class="flex-1 h-px bg-slate-100"></span>
+            </p>
+            <div class="grid grid-cols-1 gap-4 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.manager.label }}</label>
+                    {{ form.manager }}
+                    <p class="text-xs text-slate-400 mt-1">Manager responsable de cet hôtel (accès limité à ces données).</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="flex items-center gap-2 px-4 py-3 bg-red-50 text-red-700 rounded-xl text-sm mb-4 alert-error">
+                <i class="bi bi-exclamation-triangle-fill shrink-0"></i>{{ form.non_field_errors|join:', ' }}
+            </div>
+            {% endif %}
+
+            <div class="flex gap-2 pt-4 border-t border-slate-100">
+                <button type="submit"
+                        class="flex items-center gap-1.5 px-5 py-2.5 bg-navy hover:bg-navy-dark text-white text-sm font-semibold rounded-xl transition-all">
+                    <i class="bi bi-check-circle"></i>Enregistrer
+                </button>
+                <a href="{% if hotel %}{% url 'hotel_detail' hotel.pk %}{% else %}{% url 'hotel_list' %}{% endif %}"
+                   class="flex items-center gap-1.5 px-5 py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium rounded-xl no-underline transition-all">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

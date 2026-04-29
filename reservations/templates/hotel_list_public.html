@@ -1,0 +1,90 @@
+{% extends "base_public.html" %}
+{% block title %}Nos hôtels — HotelManager{% endblock %}
+{% block content %}
+<div class="bg-[#1e3a5f] text-white py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-bold">Nos hôtels</h1>
+    <p class="text-blue-100 mt-2">{{ total }} établissement{% if total != 1 %}s{% endif %} trouvé{% if total != 1 %}s{% endif %}</p>
+  </div>
+</div>
+
+<div class="sticky top-16 z-40 bg-white border-b border-gray-200 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 py-4">
+    <form method="get" class="flex flex-wrap gap-3 items-end overflow-x-auto pb-1">
+      <input type="text" name="q" value="{{ q }}" placeholder="Rechercher un hôtel ou une ville..." class="min-w-[200px] flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      <select name="ville" class="border border-gray-200 rounded-lg px-3 py-2 text-sm min-w-[140px]">
+        <option value="">Toutes les villes</option>
+        {% for v in villes %}
+        <option value="{{ v }}" {% if ville == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="prix_max" value="{{ prix_max }}" placeholder="Prix max / nuit" class="w-32 border border-gray-200 rounded-lg px-3 py-2 text-sm">
+      <input type="date" name="date_debut" value="{{ date_debut }}" class="border border-gray-200 rounded-lg px-3 py-2 text-sm">
+      <input type="date" name="date_fin" value="{{ date_fin }}" class="border border-gray-200 rounded-lg px-3 py-2 text-sm">
+      <select name="tri" class="border border-gray-200 rounded-lg px-3 py-2 text-sm min-w-[160px]">
+        <option value="nom" {% if tri == 'nom' %}selected{% endif %}>Nom A-Z</option>
+        <option value="prix_asc" {% if tri == 'prix_asc' %}selected{% endif %}>Prix croissant</option>
+        <option value="prix_desc" {% if tri == 'prix_desc' %}selected{% endif %}>Prix décroissant</option>
+      </select>
+      <input type="number" name="nb_personnes" value="{{ nb_personnes }}" min="1" max="20" placeholder="Pers." class="w-20 border border-gray-200 rounded-lg px-3 py-2 text-sm" title="Nombre de personnes">
+      <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Filtrer</button>
+      {% if q or ville or prix_max or date_debut or date_fin or nb_personnes or tri != 'nom' %}
+      <a href="{% url 'hotel_list_public' %}" class="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 no-underline whitespace-nowrap">Réinitialiser</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+  {% if hotels %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+    {% for hotel in hotels %}
+    <article class="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-shadow relative">
+      <div class="relative h-48 bg-blue-50 overflow-hidden">
+        {% if hotel.image %}
+        <img src="{{ hotel.image.url }}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+        {% else %}
+        <div class="w-full h-full flex items-center justify-center text-blue-200">
+          <span class="text-6xl">🏨</span>
+        </div>
+        {% endif %}
+        <span class="absolute top-3 right-3 text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-800">{{ hotel.ville }}</span>
+      </div>
+      <div class="p-5">
+        <h3 class="font-semibold text-lg text-gray-900">{{ hotel.nom }}</h3>
+        <p class="text-gray-500 text-sm mt-1">{{ hotel.adresse|truncatewords:10 }}</p>
+        <p class="mt-3 text-sm font-medium text-blue-700">
+          {% if hotel.prix_min %}
+          À partir de {{ hotel.prix_min|floatformat:0 }} TND / nuit
+          {% else %}
+          Prix sur demande
+          {% endif %}
+        </p>
+        <a href="{% url 'hotel_detail_public' hotel.pk %}" class="mt-4 inline-flex items-center justify-center w-full py-2.5 rounded-lg border border-blue-600 text-blue-600 text-sm font-semibold hover:bg-blue-50 no-underline">Voir l'hôtel</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {% if hotels.has_other_pages %}
+  <div class="flex justify-center flex-wrap gap-1 mt-10">
+    {% if hotels.has_previous %}
+    <a href="?page={{ hotels.previous_page_number }}&q={{ q }}&ville={{ ville }}&prix_max={{ prix_max }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}&tri={{ tri }}&nb_personnes={{ nb_personnes }}" class="w-9 h-9 flex items-center justify-center border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 no-underline text-sm"><i class="bi bi-chevron-left"></i></a>
+    {% endif %}
+    {% for num in hotels.paginator.page_range %}
+    <a href="?page={{ num }}&q={{ q }}&ville={{ ville }}&prix_max={{ prix_max }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}&tri={{ tri }}&nb_personnes={{ nb_personnes }}" class="w-9 h-9 flex items-center justify-center border rounded-lg text-sm font-medium no-underline {% if num == hotels.number %}bg-blue-600 text-white border-blue-600{% else %}border-gray-200 text-gray-600 hover:bg-gray-100{% endif %}">{{ num }}</a>
+    {% endfor %}
+    {% if hotels.has_next %}
+    <a href="?page={{ hotels.next_page_number }}&q={{ q }}&ville={{ ville }}&prix_max={{ prix_max }}&date_debut={{ date_debut }}&date_fin={{ date_fin }}&tri={{ tri }}&nb_personnes={{ nb_personnes }}" class="w-9 h-9 flex items-center justify-center border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 no-underline text-sm"><i class="bi bi-chevron-right"></i></a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-16 bg-white rounded-xl border border-gray-200">
+    <p class="text-gray-600 text-lg mb-6">Aucun hôtel ne correspond à votre recherche.</p>
+    <a href="{% url 'hotel_list_public' %}" class="inline-flex px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold no-underline hover:bg-blue-700">Voir tous les hôtels</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

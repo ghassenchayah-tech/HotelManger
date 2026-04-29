@@ -1,0 +1,160 @@
+{% extends "base_public.html" %}
+{% block title %}Accueil — HotelManager{% endblock %}
+{% block content %}
+<section class="relative min-h-[76vh] flex items-center bg-gradient-to-br from-[#0f2744] via-[#1e3a5f] to-[#2563eb] text-white overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute -top-20 -left-12 h-72 w-72 rounded-full bg-white/10 blur-3xl"></div>
+    <div class="absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-cyan-300/20 blur-3xl"></div>
+    <div class="absolute inset-0 bg-black/15"></div>
+  </div>
+  <div class="relative max-w-7xl mx-auto px-4 py-16 md:py-20 w-full z-10">
+    <div class="max-w-3xl mb-10">
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-semibold uppercase tracking-wide mb-4">
+        <i class="bi bi-stars"></i> Plateforme de réservation moderne
+      </span>
+      <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4 leading-tight">Trouvez votre hôtel idéal</h1>
+      <p class="text-lg md:text-xl text-blue-100 max-w-2xl">Réservez en quelques clics parmi nos meilleurs établissements, au meilleur prix et en toute simplicité.</p>
+      <div class="mt-6 flex flex-wrap gap-3 text-sm text-blue-100">
+        <span class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-lg px-3 py-2"><i class="bi bi-check-circle"></i> Confirmation rapide</span>
+        <span class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-lg px-3 py-2"><i class="bi bi-shield-lock"></i> Données sécurisées</span>
+        <span class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-lg px-3 py-2"><i class="bi bi-currency-dollar"></i> Tarifs compétitifs</span>
+      </div>
+    </div>
+    <form action="{% url 'hotel_list_public' %}" method="get" class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl p-6 md:p-8 text-slate-900 max-w-5xl border border-white/60">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ville</label>
+          <select name="ville" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option value="">Toutes les villes</option>
+            {% for v in villes %}
+            <option value="{{ v }}">{{ v }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Arrivée</label>
+          <input type="date" name="date_debut" id="home-date-debut" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Départ</label>
+          <input type="date" name="date_fin" id="home-date-fin" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Personnes</label>
+          <input type="number" name="nb_personnes" min="1" max="10" value="1" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div class="md:col-span-2 lg:col-span-1">
+          <button type="submit" class="w-full py-3 rounded-lg bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition-colors shadow-md flex items-center justify-center gap-2">
+            <i class="bi bi-search"></i> Rechercher
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Nos établissements</h2>
+      <p class="text-slate-500 mt-2">Une sélection d'hôtels adaptés à vos besoins</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      {% for hotel in hotels_vedette %}
+      <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 relative hover:-translate-y-1">
+        <div class="relative h-52 bg-blue-50 overflow-hidden">
+          {% if hotel.image %}
+          <img src="{{ hotel.image.url }}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+          {% else %}
+          <div class="w-full h-full flex items-center justify-center text-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          </div>
+          {% endif %}
+          <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-white/90 text-blue-800 border border-blue-100">{{ hotel.ville }}</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-semibold text-lg text-slate-900">{{ hotel.nom }}</h3>
+          <p class="text-slate-500 text-sm mt-1">{{ hotel.ville }} — {{ hotel.adresse|truncatewords:8 }}</p>
+          <p class="mt-3 text-sm font-semibold text-blue-700">
+            {% if hotel.prix_min %}
+            À partir de {{ hotel.prix_min|floatformat:0 }} TND / nuit
+            {% else %}
+            Prix sur demande
+            {% endif %}
+          </p>
+          <a href="{% url 'hotel_detail_public' hotel.pk %}" class="mt-5 inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border border-blue-600 text-blue-600 text-sm font-semibold hover:bg-blue-50 no-underline transition-colors">
+            Voir l'hôtel <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </article>
+      {% empty %}
+      <p class="col-span-full text-center text-slate-500">Aucun hôtel pour le moment.</p>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-12">
+      <a href="{% url 'hotel_list_public' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 no-underline shadow-md">
+        Voir tous nos hôtels <i class="bi bi-chevron-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-16 bg-slate-100/70 border-y border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl md:text-4xl font-bold text-center text-slate-900 mb-12">Pourquoi choisir HotelManager ?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+        <p class="text-3xl mb-3">🏷️</p>
+        <h3 class="font-semibold text-lg text-slate-900 mb-2">Meilleurs prix</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">Nous négocions les meilleurs tarifs pour vous offrir des prix compétitifs sur tous nos établissements.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+        <p class="text-3xl mb-3">📱</p>
+        <h3 class="font-semibold text-lg text-slate-900 mb-2">Réservation simple</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">Réservez en moins de 2 minutes. Confirmation immédiate par email.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+        <p class="text-3xl mb-3">🔒</p>
+        <h3 class="font-semibold text-lg text-slate-900 mb-2">Paiement sécurisé</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">Vos données sont protégées. Annulation flexible selon les conditions de chaque établissement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="rounded-2xl bg-gradient-to-r from-slate-900 to-blue-900 p-8 md:p-12 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div>
+        <h3 class="text-2xl md:text-3xl font-bold">Prêt à planifier votre prochain séjour ?</h3>
+        <p class="text-blue-100 mt-2">Découvrez les hôtels disponibles selon vos dates et votre budget.</p>
+      </div>
+      <a href="{% url 'hotel_list_public' %}" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-white text-blue-800 font-semibold no-underline hover:bg-blue-50">
+        Explorer les hôtels <i class="bi bi-arrow-up-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  var d1 = document.getElementById('home-date-debut');
+  var d2 = document.getElementById('home-date-fin');
+  if (!d1 || !d2) return;
+  var today = new Date().toISOString().split('T')[0];
+  d1.min = today;
+  d2.min = today;
+  function bumpFin() {
+    if (!d1.value) return;
+    var a = new Date(d1.value);
+    a.setDate(a.getDate() + 1);
+    var minOut = a.toISOString().split('T')[0];
+    d2.min = minOut;
+    if (d2.value && d2.value <= d1.value) d2.value = minOut;
+  }
+  d1.addEventListener('change', bumpFin);
+  bumpFin();
+})();
+</script>
+{% endblock %}

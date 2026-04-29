@@ -1,0 +1,173 @@
+{% extends "reservations/base_auth.html" %}
+{% block title %}Tableau de bord — {{ request.user.first_name }}{% endblock %}
+{% block page_title %}Tableau de bord — {{ request.user.first_name }}{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  {% if not mes_hotels %}
+  <div class="rounded-xl border border-amber-200 bg-amber-50 text-amber-900 px-4 py-4 text-sm font-medium">
+    Aucun hôtel ne vous est encore assigné. Contactez un administrateur.
+  </div>
+  {% else %}
+  <div class="flex gap-2 overflow-x-auto pb-2">
+    {% for h in mes_hotels %}
+    <span class="inline-flex shrink-0 items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm text-sm font-medium text-slate-700">
+      {{ h.nom }} <span class="text-slate-400 font-normal">· {{ h.ville }}</span>
+    </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">🟢</p>
+      <p class="text-2xl font-bold text-slate-800">{{ chambres_libres }} / {{ total_chambres }}</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Chambres disponibles</p>
+      <div class="w-full bg-slate-200 rounded-full h-2 mt-3">
+        <div
+          class="bg-slate-600 h-2 rounded-full js-progress-fill"
+          data-width="{% if total_chambres %}{% widthratio chambres_occupees total_chambres 100 %}{% else %}0{% endif %}"
+        ></div>
+      </div>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">🏨</p>
+      <p class="text-3xl font-bold text-slate-800">{{ sejours_en_cours }}</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Séjours en cours</p>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">⬇️</p>
+      <p class="text-3xl font-bold {% if arrivees|length > 0 %}text-emerald-700{% else %}text-slate-400{% endif %}">{{ arrivees|length }}</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Arrivées aujourd'hui</p>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">⏳</p>
+      <p class="text-3xl font-bold {% if en_attente|length > 0 %}text-amber-600{% else %}text-slate-400{% endif %}">{{ en_attente|length }}</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Réservations en attente</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-6">
+      <h2 class="text-lg font-bold text-slate-800 mb-4">Arrivées du jour ({{ today|date:"d/m/Y" }})</h2>
+      {% if not arrivees %}
+      <p class="text-center text-slate-400 text-sm py-8">Aucune arrivée aujourd'hui</p>
+      {% else %}
+      <ul class="space-y-3">
+        {% for r in arrivees %}
+        <li class="flex flex-wrap items-center justify-between gap-2 border border-slate-100 rounded-lg px-4 py-3">
+          <div>
+            <p class="font-semibold text-slate-800">{{ r.client_prenom }} {{ r.client_nom }}</p>
+            <p class="text-xs text-slate-500">Ch. {{ r.chambre.numero }} — {{ r.chambre.hotel.nom }}</p>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Confirmée</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-6">
+      <h2 class="text-lg font-bold text-slate-800 mb-4">Départs du jour</h2>
+      {% if not departs %}
+      <p class="text-center text-slate-400 text-sm py-8">Aucun départ aujourd'hui</p>
+      {% else %}
+      <ul class="space-y-3">
+        {% for r in departs %}
+        <li class="flex flex-wrap items-center justify-between gap-2 border border-slate-100 rounded-lg px-4 py-3">
+          <div>
+            <p class="font-semibold text-slate-800">{{ r.client_prenom }} {{ r.client_nom }}</p>
+            <p class="text-xs text-slate-500">Ch. {{ r.chambre.numero }} — {{ r.chambre.hotel.nom }}</p>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Départ</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow border border-slate-200/80 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100">
+      <h2 class="text-lg font-bold text-slate-800">En attente de confirmation ({{ en_attente|length }})</h2>
+    </div>
+    {% if not en_attente %}
+    <p class="text-center text-emerald-700 text-sm font-medium py-10 px-4">Aucune réservation en attente. Tout est à jour !</p>
+    {% else %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-slate-600 text-left text-xs uppercase tracking-wide">
+          <tr>
+            <th class="px-4 py-3">Client</th>
+            <th class="px-4 py-3">Email</th>
+            <th class="px-4 py-3">Hôtel</th>
+            <th class="px-4 py-3">Chambre</th>
+            <th class="px-4 py-3">Arrivée</th>
+            <th class="px-4 py-3">Départ</th>
+            <th class="px-4 py-3">Prix</th>
+            <th class="px-4 py-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for r in en_attente %}
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3 font-medium">{{ r.client_prenom }} {{ r.client_nom }}</td>
+            <td class="px-4 py-3 text-slate-600">{{ r.client_email }}</td>
+            <td class="px-4 py-3">{{ r.chambre.hotel.nom }}</td>
+            <td class="px-4 py-3">{{ r.chambre.numero }}</td>
+            <td class="px-4 py-3">{{ r.date_debut|date:"d/m/Y" }}</td>
+            <td class="px-4 py-3">{{ r.date_fin|date:"d/m/Y" }}</td>
+            <td class="px-4 py-3 font-semibold">{{ r.get_prix_total }} TND</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <form method="post" action="{% url 'reservation_statut' r.pk %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="statut" value="confirmee">
+                <input type="hidden" name="next" value="{{ dashboard_next }}">
+                <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 mr-1">✓ Confirmer</button>
+              </form>
+              <form method="post" action="{% url 'reservation_statut' r.pk %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="statut" value="annulee">
+                <input type="hidden" name="next" value="{{ dashboard_next }}">
+                <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-red-300 text-red-700 text-xs font-semibold hover:bg-red-50">✗ Annuler</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if mes_hotels %}
+  <div>
+    <h2 class="text-lg font-bold text-slate-800 mb-4">Mes hôtels</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for h in mes_hotels %}
+      <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5">
+        <p class="font-bold text-slate-900">{{ h.nom }}</p>
+        <p class="text-sm text-slate-500">{{ h.ville }}</p>
+        <p class="text-sm text-slate-600 mt-2">Chambres : {{ h.nb_chambres_dispo }} / {{ h.nb_chambres_tot }} disponibles</p>
+        <p class="text-sm text-slate-600">Séjours en cours : {{ h.sejours_cours }}</p>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <a href="{% url 'chambre_list' %}?hotel={{ h.pk }}" class="text-xs font-semibold text-navy hover:underline">Gérer les chambres</a>
+          <span class="text-slate-300">|</span>
+          <a href="{% url 'reservation_list' %}" class="text-xs font-semibold text-navy hover:underline">Voir les réservations</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  document.querySelectorAll('.js-progress-fill').forEach(function (el) {
+    var raw = Number(el.dataset.width || 0);
+    var width = Math.max(0, Math.min(100, raw));
+    el.style.width = width + '%';
+  });
+})();
+</script>
+{% endblock %}

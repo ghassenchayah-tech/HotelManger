@@ -1,0 +1,31 @@
+{% extends "emails/base_email.html" %}
+{% block content %}
+<h2 style="margin:0 0 16px;color:#1e3a5f;font-size:20px;">Votre réservation est confirmée ✓</h2>
+<p style="margin:0 0 16px;">Bonjour {{ reservation.client_prenom }}, votre réservation a bien été enregistrée.</p>
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       style="background:#f0f4ff;border-radius:6px;
+              border-left:4px solid #2563eb;margin:20px 0;">
+  <tr>
+    <td style="padding:16px 20px;">
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Numéro de réservation :</strong> #{{ reservation.pk }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Hôtel :</strong> {{ hotel.nom }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Adresse :</strong> {{ hotel.adresse }}, {{ hotel.ville }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Chambre :</strong> {{ chambre.numero }} — {{ chambre.get_type_chambre_display }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Arrivée :</strong> {{ reservation.date_debut|date:"d/m/Y" }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Départ :</strong> {{ reservation.date_fin|date:"d/m/Y" }}</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Durée :</strong> {{ duree }} nuit(s)</p>
+      <p style="margin:4px 0;font-size:14px;color:#374151;"><strong>Prix total :</strong> {{ prix_total }} TND</p>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;">
+  <a href="{{ detail_url }}"
+     style="display:inline-block;background-color:#2563eb;color:#ffffff;
+            text-decoration:none;padding:14px 28px;border-radius:6px;
+            font-size:15px;font-weight:600;margin:24px 0;">
+    Voir ma réservation
+  </a>
+</p>
+{% endblock %}

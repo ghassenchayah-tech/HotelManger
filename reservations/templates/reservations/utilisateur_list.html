@@ -1,0 +1,134 @@
+{% extends 'reservations/base_auth.html' %}
+{% block title %}Utilisateurs — HôtelManager{% endblock %}
+{% block page_title %}Utilisateurs{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'utilisateur_create' %}"
+   class="flex items-center gap-1.5 px-4 py-2 bg-navy hover:bg-navy-dark text-white text-sm font-medium rounded-lg transition-all no-underline">
+    <i class="bi bi-person-plus-fill"></i>Ajouter
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="flex items-start justify-between mb-6">
+    <div>
+        <h1 class="text-xl font-bold text-slate-800">Gestion des Utilisateurs</h1>
+        <p class="text-sm text-slate-400 mt-0.5">{{ utilisateurs.paginator.count }} utilisateur(s)</p>
+    </div>
+</div>
+
+{% if utilisateurs %}
+<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-in">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Utilisateur</th>
+                    <th class="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Nom complet</th>
+                    <th class="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</th>
+                    <th class="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Statut</th>
+                    <th class="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Rôle</th>
+                    <th class="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Inscription</th>
+                    <th class="px-4 py-3"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in utilisateurs %}
+                <tr class="table-row border-b border-slate-100 last:border-0">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0
+                                        {% if u.role == 'admin' or u.is_superuser %}bg-gradient-to-br from-gold to-gold-light
+                                        {% elif u.role == 'manager' %}bg-gradient-to-br from-navy-light to-navy
+                                        {% else %}bg-gradient-to-br from-slate-400 to-slate-600{% endif %}">
+                                {{ u.username|first|upper }}
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm text-slate-700">{{ u.username }}</div>
+                                {% if u == request.user %}
+                                <span class="text-[10px] text-emerald-600 font-semibold">Vous</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-slate-600">
+                        {% if u.first_name or u.last_name %}{{ u.first_name }} {{ u.last_name }}
+                        {% else %}<span class="text-slate-300">—</span>{% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-sm text-slate-500">
+                        {{ u.email|default:"—" }}
+                    </td>
+                    <td class="px-4 py-3">
+                        {% if u.is_active %}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">
+                            <i class="bi bi-check-circle-fill"></i>Actif
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-semibold rounded-full">
+                            <i class="bi bi-slash-circle"></i>Inactif
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        {% if u.is_superuser %}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-gold/15 text-gold text-xs font-semibold rounded-full">
+                            <i class="bi bi-star-fill"></i>Superuser
+                        </span>
+                        {% else %}
+                        <span class="px-2 py-0.5 bg-navy/10 text-navy text-xs font-semibold rounded-full">{{ u.get_role_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-400">{{ u.date_joined|date:"d/m/Y" }}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex gap-1">
+                            <a href="{% url 'utilisateur_update' u.pk %}"
+                               class="w-7 h-7 flex items-center justify-center border border-slate-200 text-slate-500 rounded-lg no-underline hover:bg-slate-100 transition-all text-xs" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'utilisateur_password' u.pk %}"
+                               class="w-7 h-7 flex items-center justify-center border border-amber-200 bg-amber-50 text-amber-600 rounded-lg no-underline hover:bg-amber-100 transition-all text-xs" title="Mot de passe">
+                                <i class="bi bi-key"></i>
+                            </a>
+                            {% if u != request.user %}
+                            <a href="{% url 'utilisateur_delete' u.pk %}"
+                               class="w-7 h-7 flex items-center justify-center bg-red-50 border border-red-100 text-red-500 rounded-lg no-underline hover:bg-red-100 transition-all text-xs" title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if utilisateurs.has_other_pages %}
+<div class="flex justify-center gap-1 mt-5">
+    {% if utilisateurs.has_previous %}
+    <a href="?page={{ utilisateurs.previous_page_number }}"
+       class="w-9 h-9 flex items-center justify-center border border-slate-200 rounded-lg text-slate-500 hover:bg-slate-100 no-underline text-sm transition-all"><i class="bi bi-chevron-left"></i></a>
+    {% endif %}
+    {% for num in utilisateurs.paginator.page_range %}
+    <a href="?page={{ num }}"
+       class="w-9 h-9 flex items-center justify-center border rounded-lg text-sm font-medium no-underline transition-all {% if num == utilisateurs.number %}bg-navy text-white border-navy{% else %}border-slate-200 text-slate-600 hover:bg-slate-100{% endif %}">{{ num }}</a>
+    {% endfor %}
+    {% if utilisateurs.has_next %}
+    <a href="?page={{ utilisateurs.next_page_number }}"
+       class="w-9 h-9 flex items-center justify-center border border-slate-200 rounded-lg text-slate-500 hover:bg-slate-100 no-underline text-sm transition-all"><i class="bi bi-chevron-right"></i></a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="bg-white rounded-2xl border border-slate-200 p-16 text-center animate-in">
+    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 text-2xl mx-auto mb-4"><i class="bi bi-people"></i></div>
+    <h4 class="font-bold text-slate-700 mb-2">Aucun utilisateur</h4>
+    <p class="text-slate-400 text-sm mb-5">Ajoutez le premier utilisateur.</p>
+    <a href="{% url 'utilisateur_create' %}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-navy text-white rounded-lg text-sm font-medium no-underline hover:bg-navy-dark transition-all">
+        <i class="bi bi-person-plus"></i>Ajouter
+    </a>
+</div>
+{% endif %}
+{% endblock %}

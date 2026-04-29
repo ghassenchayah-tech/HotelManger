@@ -1,0 +1,155 @@
+{% extends 'reservations/base_auth.html' %}
+{% block title %}Réservation #{{ reservation.pk }} — HôtelManager{% endblock %}
+{% block page_title %}Réservation #{{ reservation.pk }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'reservation_update' reservation.pk %}"
+   class="flex items-center gap-1.5 px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium rounded-lg no-underline transition-all">
+    <i class="bi bi-pencil"></i>Modifier
+</a>
+<a href="{% url 'reservation_delete' reservation.pk %}"
+   class="flex items-center gap-1.5 px-4 py-2 bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 text-sm font-medium rounded-lg no-underline transition-all">
+    <i class="bi bi-trash"></i>Supprimer
+</a>
+{% endblock %}
+
+{% block content %}
+<nav class="flex items-center gap-2 text-xs text-slate-400 mb-5">
+    <a href="{% url 'reservation_list' %}" class="hover:text-navy no-underline transition-all">Réservations</a>
+    <i class="bi bi-chevron-right text-[10px]"></i>
+    <span class="text-slate-600 font-medium">Réservation #{{ reservation.pk }}</span>
+</nav>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-in">
+    <!-- Détails principaux -->
+    <div class="lg:col-span-2 space-y-4">
+
+        <!-- Client -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+                <i class="bi bi-person-fill text-navy"></i>
+                <span class="font-bold text-sm text-slate-700">Informations Client</span>
+            </div>
+            <div class="p-5 grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nom complet</p>
+                    <p class="font-semibold text-slate-700">{{ reservation.client_prenom }} {{ reservation.client_nom }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Email</p>
+                    <p class="font-medium text-sm text-slate-600">{{ reservation.client_email }}</p>
+                </div>
+                {% if reservation.client_telephone %}
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Téléphone</p>
+                    <p class="font-medium text-sm text-slate-600">{{ reservation.client_telephone }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Hébergement -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+                <i class="bi bi-building-fill text-navy"></i>
+                <span class="font-bold text-sm text-slate-700">Hébergement</span>
+            </div>
+            <div class="p-5 grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Hôtel</p>
+                    <a href="{% url 'hotel_detail' reservation.chambre.hotel.pk %}" class="font-semibold text-navy no-underline hover:underline">
+                        {{ reservation.chambre.hotel.nom }}
+                    </a>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Chambre</p>
+                    <p class="font-semibold text-slate-700">N° {{ reservation.chambre.numero }} — {{ reservation.chambre.get_type_chambre_display }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Prix/nuit</p>
+                    <p class="font-bold text-gold">{{ reservation.chambre.prix_nuit }} TND</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Capacité</p>
+                    <p class="font-medium text-sm text-slate-600"><i class="bi bi-people mr-1"></i>{{ reservation.chambre.capacite }} pers.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Séjour -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+                <i class="bi bi-calendar-check-fill text-gold"></i>
+                <span class="font-bold text-sm text-slate-700">Séjour</span>
+            </div>
+            <div class="p-5 grid grid-cols-3 gap-4">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Arrivée</p>
+                    <p class="font-semibold text-slate-700">{{ reservation.date_debut|date:"d/m/Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Départ</p>
+                    <p class="font-semibold text-slate-700">{{ reservation.date_fin|date:"d/m/Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Durée</p>
+                    <p class="font-semibold text-slate-700">{{ reservation.duree_sejour }} nuit(s)</p>
+                </div>
+            </div>
+            {% if reservation.notes %}
+            <div class="px-5 pb-5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Notes spéciales</p>
+                <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3">{{ reservation.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Panel lateral -->
+    <div class="space-y-4">
+        <!-- Statut & Total -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">Statut</p>
+            {% if reservation.statut == 'confirmee' %}
+            <div class="flex items-center gap-2 px-3 py-2 bg-emerald-50 text-emerald-700 rounded-xl font-semibold text-sm mb-4">
+                <i class="bi bi-check-circle-fill"></i>{{ reservation.get_statut_display }}
+            </div>
+            {% elif reservation.statut == 'en_attente' %}
+            <div class="flex items-center gap-2 px-3 py-2 bg-amber-50 text-amber-700 rounded-xl font-semibold text-sm mb-4">
+                <i class="bi bi-hourglass-split"></i>{{ reservation.get_statut_display }}
+            </div>
+            {% elif reservation.statut == 'annulee' %}
+            <div class="flex items-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-xl font-semibold text-sm mb-4">
+                <i class="bi bi-x-circle-fill"></i>{{ reservation.get_statut_display }}
+            </div>
+            {% else %}
+            <div class="flex items-center gap-2 px-3 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold text-sm mb-4">
+                <i class="bi bi-check2-all"></i>{{ reservation.get_statut_display }}
+            </div>
+            {% endif %}
+
+            <div class="bg-navy/5 rounded-xl p-4 text-center border border-navy/10">
+                <p class="text-xs text-slate-400 mb-1">Montant total</p>
+                <p class="text-3xl font-extrabold text-gold leading-none">{{ reservation.get_prix_total }}</p>
+                <p class="text-xs text-slate-400 mt-1">TND</p>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+            <a href="{% url 'reservation_update' reservation.pk %}"
+               class="flex items-center gap-2 w-full px-4 py-2.5 border border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-xl text-sm font-medium no-underline transition-all">
+                <i class="bi bi-pencil-square"></i>Modifier
+            </a>
+            <a href="{% url 'reservation_delete' reservation.pk %}"
+               class="flex items-center gap-2 w-full px-4 py-2.5 border border-red-200 text-red-600 bg-red-50 hover:bg-red-100 rounded-xl text-sm font-medium no-underline transition-all">
+                <i class="bi bi-trash"></i>Supprimer
+            </a>
+            <a href="{% url 'reservation_list' %}"
+               class="flex items-center gap-2 w-full px-4 py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-sm font-medium no-underline transition-all">
+                <i class="bi bi-arrow-left"></i>Retour à la liste
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

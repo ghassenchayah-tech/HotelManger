@@ -1,0 +1,212 @@
+{% extends 'reservations/base_auth.html' %}
+
+{% block title %}Dashboard — HôtelManager{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'reservation_create' %}" class="topbar-btn topbar-btn-primary">
+    <i class="bi bi-plus"></i>Nouvelle réservation
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Stat Cards ──────────────────────────────────────────── -->
+<div class="row g-4 mb-4">
+
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card stat-card-navy">
+            <div class="stat-icon-wrap" style="background:rgba(30,58,95,.1);color:var(--navy);">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            <div class="stat-value text-navy">{{ stats.total_hotels }}</div>
+            <div class="stat-label">Hôtels</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card stat-card-green">
+            <div class="stat-icon-wrap" style="background:var(--emerald-bg);color:var(--emerald);">
+                <i class="bi bi-door-open-fill"></i>
+            </div>
+            <div class="stat-value text-green">{{ stats.chambres_disponibles }}</div>
+            <div class="stat-label">Chambres libres / {{ stats.total_chambres }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card stat-card-gold">
+            <div class="stat-icon-wrap" style="background:var(--gold-bg);color:var(--gold);">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-value" style="color:var(--amber);">{{ stats.reservations_en_attente }}</div>
+            <div class="stat-label">En attente</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card stat-card-sky">
+            <div class="stat-icon-wrap" style="background:var(--sky-bg);color:var(--sky);">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+            <div class="stat-value" style="color:var(--sky);">{{ stats.total_reservations }}</div>
+            <div class="stat-label">Total réservations</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Quick Actions ───────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body d-flex flex-wrap gap-2 align-items-center" style="padding:14px 20px;">
+                <span style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-right:8px;">
+                    <i class="bi bi-lightning-fill me-1" style="color:var(--gold);"></i>Actions rapides
+                </span>
+                <a href="{% url 'hotel_create' %}" class="btn btn-sm" style="background:rgba(30,58,95,.07);color:var(--navy);border:1px solid rgba(30,58,95,.12);">
+                    <i class="bi bi-building-add"></i>Hôtel
+                </a>
+                <a href="{% url 'chambre_create' %}" class="btn btn-sm" style="background:var(--emerald-bg);color:#065F46;border:1px solid rgba(5,150,105,.15);">
+                    <i class="bi bi-door-closed"></i>Chambre
+                </a>
+                <a href="{% url 'reservation_create' %}" class="btn btn-sm" style="background:var(--gold-bg);color:#92640A;border:1px solid rgba(201,145,61,.2);">
+                    <i class="bi bi-calendar-plus"></i>Réservation
+                </a>
+                {% if stats.reservations_en_attente > 0 %}
+                <a href="{% url 'reservation_list' %}?statut=en_attente"
+                   class="btn btn-sm" style="background:var(--danger-bg);color:#991B1B;border:1px solid rgba(220,38,38,.15);">
+                    <i class="bi bi-clock-history"></i>
+                    {{ stats.reservations_en_attente }} en attente
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Main Content ────────────────────────────────────────── -->
+<div class="row g-4">
+
+    <!-- Réservations récentes -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2" style="color:var(--navy);"></i>Dernières réservations</span>
+                <a href="{% url 'reservation_list' %}" class="btn btn-sm btn-outline-primary">
+                    Voir toutes <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if reservations_recentes %}
+                <div class="table-responsive">
+                    <table class="table-modern w-100">
+                        <thead>
+                            <tr>
+                                <th>Ref.</th>
+                                <th>Client</th>
+                                <th>Hébergement</th>
+                                <th>Séjour</th>
+                                <th>Statut</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reservations_recentes %}
+                            <tr>
+                                <td><span class="table-num">#{{ r.pk }}</span></td>
+                                <td>
+                                    <div style="font-weight:600;color:var(--text-primary);font-size:.875rem;">
+                                        {{ r.client_nom }} {{ r.client_prenom }}
+                                    </div>
+                                    <div style="font-size:.78rem;color:var(--text-muted);">{{ r.client_email }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-size:.875rem;font-weight:500;">Ch. {{ r.chambre.numero }}</div>
+                                    <div style="font-size:.78rem;color:var(--text-muted);">{{ r.chambre.hotel.nom }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-size:.825rem;">{{ r.date_debut|date:"d/m/Y" }}</div>
+                                    <div style="font-size:.78rem;color:var(--text-muted);">→ {{ r.date_fin|date:"d/m/Y" }}</div>
+                                </td>
+                                <td>
+                                    {% if r.statut == 'confirmee' %}
+                                    <span class="badge badge-green">{{ r.get_statut_display }}</span>
+                                    {% elif r.statut == 'en_attente' %}
+                                    <span class="badge badge-amber">{{ r.get_statut_display }}</span>
+                                    {% elif r.statut == 'annulee' %}
+                                    <span class="badge badge-red">{{ r.get_statut_display }}</span>
+                                    {% else %}
+                                    <span class="badge badge-gray">{{ r.get_statut_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'reservation_detail' r.pk %}"
+                                       class="btn btn-sm btn-outline-primary btn-icon">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-calendar-x"></i></div>
+                    <h5>Aucune réservation</h5>
+                    <p>Les réservations apparaîtront ici.</p>
+                    <a href="{% url 'reservation_create' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus"></i>Créer une réservation
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Hôtels populaires -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-trophy-fill me-2" style="color:var(--gold);"></i>Hôtels populaires</span>
+                <a href="{% url 'hotel_list' %}" class="btn btn-sm btn-outline-primary">
+                    Voir <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if hotels_populaires %}
+                <ul class="list-group list-group-flush">
+                    {% for hotel in hotels_populaires %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="{% url 'hotel_detail' hotel.pk %}"
+                               style="font-weight:600;color:var(--navy);text-decoration:none;font-size:.875rem;">
+                                {{ hotel.nom }}
+                            </a>
+                            <div style="font-size:.78rem;color:var(--text-muted);margin-top:2px;">
+                                <i class="bi bi-geo-alt me-1"></i>{{ hotel.ville }}
+                            </div>
+                        </div>
+                        <span class="badge badge-navy" style="font-size:.7rem;">
+                            {{ hotel.nb_reservations }} rés.
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state" style="padding:40px 20px;">
+                    <div class="empty-state-icon"><i class="bi bi-building"></i></div>
+                    <h5>Aucun hôtel</h5>
+                    <p>Ajoutez votre premier hôtel.</p>
+                    <a href="{% url 'hotel_create' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus"></i>Ajouter
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

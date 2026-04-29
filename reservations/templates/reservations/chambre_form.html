@@ -1,0 +1,94 @@
+{% extends 'reservations/base_auth.html' %}
+{% block title %}{{ titre }} — HôtelManager{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <nav class="flex items-center gap-2 text-xs text-slate-400 mb-5">
+        <a href="{% url 'chambre_list' %}" class="hover:text-navy no-underline transition-all">Chambres</a>
+        <i class="bi bi-chevron-right text-[10px]"></i>
+        <span class="text-slate-600 font-medium">{{ titre }}</span>
+    </nav>
+
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-in">
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 border-l-4 border-l-emerald-500">
+            <div class="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center text-white text-sm shrink-0">
+                <i class="bi bi-door-closed-fill"></i>
+            </div>
+            <div>
+                <div class="font-bold text-navy text-sm">{{ titre }}</div>
+                <div class="text-xs text-slate-400">Configurez les paramètres de la chambre</div>
+            </div>
+        </div>
+
+        <form method="post" novalidate class="p-6">
+            {% csrf_token %}
+
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                <span class="flex-1 h-px bg-slate-100"></span>Hôtel<span class="flex-1 h-px bg-slate-100"></span>
+            </p>
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.hotel.label }} <span class="text-red-500">*</span></label>
+                {{ form.hotel }}
+                {% if form.hotel.errors %}<p class="text-red-500 text-xs mt-1">{{ form.hotel.errors|join:', ' }}</p>{% endif %}
+            </div>
+
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                <span class="flex-1 h-px bg-slate-100"></span>Caractéristiques<span class="flex-1 h-px bg-slate-100"></span>
+            </p>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.numero.label }} <span class="text-red-500">*</span></label>
+                    {{ form.numero }}
+                    {% if form.numero.errors %}<p class="text-red-500 text-xs mt-1">{{ form.numero.errors|join:', ' }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.type_chambre.label }}</label>
+                    {{ form.type_chambre }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.capacite.label }}</label>
+                    {{ form.capacite }}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.prix_nuit.label }} <span class="text-red-500">*</span></label>
+                    <div class="flex">
+                        {{ form.prix_nuit }}
+                        <span class="inline-flex items-center px-3 border border-l-0 border-slate-200 rounded-r-lg bg-slate-50 text-slate-500 text-xs font-semibold">TND</span>
+                    </div>
+                    {% if form.prix_nuit.errors %}<p class="text-red-500 text-xs mt-1">{{ form.prix_nuit.errors|join:', ' }}</p>{% endif %}
+                </div>
+                <div class="flex items-end pb-1">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 w-full">
+                        {{ form.disponible }}
+                        <span class="text-sm font-medium text-slate-700">Chambre disponible</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{{ form.description.label }}</label>
+                {{ form.description }}
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="flex items-center gap-2 px-4 py-3 bg-red-50 text-red-700 rounded-xl text-sm mb-4 alert-error">
+                <i class="bi bi-exclamation-triangle-fill shrink-0"></i>{{ form.non_field_errors|join:', ' }}
+            </div>
+            {% endif %}
+
+            <div class="flex gap-2 pt-4 border-t border-slate-100">
+                <button type="submit" class="flex items-center gap-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-all">
+                    <i class="bi bi-check-circle"></i>Enregistrer
+                </button>
+                <a href="{% url 'chambre_list' %}" class="flex items-center gap-1.5 px-5 py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium rounded-xl no-underline transition-all">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

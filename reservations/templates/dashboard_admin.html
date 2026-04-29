@@ -1,0 +1,244 @@
+{% extends "reservations/base_auth.html" %}
+{% block title %}Tableau de bord — Administration{% endblock %}
+{% block page_title %}Tableau de bord — Administration{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">🏨</p>
+      <p class="text-3xl font-bold text-slate-800">{{ total_hotels }}</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Hôtels</p>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">🚪</p>
+      <p class="text-3xl font-bold text-indigo-700">{{ total_chambres }}</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Chambres totales</p>
+      <p class="text-sm text-emerald-600 font-medium mt-1">{{ chambres_libres }} disponibles</p>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">📅</p>
+      <p class="text-3xl font-bold text-orange-600">{{ reservations_aujourd_hui }}</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Séjours en cours aujourd'hui</p>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">💰</p>
+      <p class="text-3xl font-bold text-emerald-700">{{ ca_mois|floatformat:0 }} TND</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Chiffre d'affaires du mois</p>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-5 hover:shadow-md transition-shadow">
+      <p class="text-2xl mb-1">📊</p>
+      <p class="text-3xl font-bold text-violet-700">{{ taux_occupation }}%</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">Taux d'occupation</p>
+      <div class="w-full bg-slate-200 rounded-full h-2 mt-2">
+        <div
+          class="bg-violet-500 h-2 rounded-full transition-all js-progress-fill"
+          data-width="{% if taux_occupation > 100 %}100{% elif taux_occupation < 0 %}0{% else %}{{ taux_occupation }}{% endif %}"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-white rounded-xl shadow border border-slate-200/80 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-800">Réservations — 30 derniers jours</h2>
+        <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-500 bg-slate-100 rounded-full px-3 py-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
+          Série quotidienne
+        </span>
+      </div>
+      <div class="h-80">
+        <canvas id="reservationsChart" height="300"></canvas>
+      </div>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 p-6">
+      <h2 class="text-lg font-bold text-slate-800 mb-4">Hôtels les plus réservés</h2>
+      <ul class="space-y-4">
+        {% for hotel in top_hotels %}
+        <li class="flex gap-3 items-start">
+          <span class="text-sm font-bold text-slate-400 w-6">{{ forloop.counter }}</span>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-slate-800 truncate">{{ hotel.nom }}</p>
+            <p class="text-xs text-slate-500">{{ hotel.ville }} · {{ hotel.nb_reservations }} réservation(s)</p>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+              <div
+                class="bg-blue-500 h-1.5 rounded-full js-progress-fill"
+                data-width="{% widthratio hotel.nb_reservations top_hotels_max_res 100 %}"
+              ></div>
+            </div>
+          </div>
+        </li>
+        {% empty %}
+        <li class="text-sm text-slate-500">Aucune donnée.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-white rounded-xl shadow border border-slate-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-800">5 dernières réservations</h2>
+        <a href="{% url 'reservation_list' %}" class="text-sm font-semibold text-navy hover:underline">Voir toutes les réservations</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-left text-xs uppercase tracking-wide">
+            <tr>
+              <th class="px-4 py-3">#</th>
+              <th class="px-4 py-3">Client</th>
+              <th class="px-4 py-3">Hôtel</th>
+              <th class="px-4 py-3">Chambre</th>
+              <th class="px-4 py-3">Dates</th>
+              <th class="px-4 py-3">Statut</th>
+              <th class="px-4 py-3">Prix</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for r in dernieres_reservations %}
+            <tr class="hover:bg-slate-50/80">
+              <td class="px-4 py-3"><a href="{% url 'reservation_detail' r.pk %}" class="font-semibold text-navy hover:underline">#{{ r.pk }}</a></td>
+              <td class="px-4 py-3">{{ r.client_prenom }} {{ r.client_nom }}</td>
+              <td class="px-4 py-3">{{ r.chambre.hotel.nom }}</td>
+              <td class="px-4 py-3">{{ r.chambre.numero }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ r.date_debut|date:"d/m/Y" }} → {{ r.date_fin|date:"d/m/Y" }}</td>
+              <td class="px-4 py-3">
+                <span class="inline-flex text-xs font-semibold px-2 py-0.5 rounded-full
+                  {% if r.statut == 'en_attente' %}bg-amber-100 text-amber-800
+                  {% elif r.statut == 'confirmee' %}bg-emerald-100 text-emerald-800
+                  {% elif r.statut == 'annulee' %}bg-red-100 text-red-800
+                  {% else %}bg-slate-100 text-slate-700{% endif %}">{{ r.get_statut_display }}</span>
+              </td>
+              <td class="px-4 py-3 font-medium">{{ r.get_prix_total }} TND</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Aucune réservation.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="bg-white rounded-xl shadow border border-slate-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100">
+        <h2 class="text-lg font-bold text-slate-800">Managers & hôtels assignés</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-left text-xs uppercase tracking-wide">
+            <tr>
+              <th class="px-4 py-3">Manager</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Hôtels gérés</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for manager, hotels in managers_hotels %}
+            <tr>
+              <td class="px-4 py-3 font-medium text-slate-800">{{ manager.first_name }} {{ manager.last_name }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ manager.email }}</td>
+              <td class="px-4 py-3">
+                {% if hotels %}
+                <span class="text-slate-700">{% for h in hotels %}{{ h.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                {% else %}
+                <span class="inline-flex text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Aucun hôtel assigné</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="px-4 py-6 text-center text-slate-500">Aucun manager.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100">
+        <a href="{% url 'utilisateur_list' %}" class="text-sm font-semibold text-navy hover:underline">Gérer les utilisateurs</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{{ graph_labels|json_script:"graph-labels" }}
+{{ graph_values|json_script:"graph-values" }}
+<script>
+(function () {
+  document.querySelectorAll('.js-progress-fill').forEach(function (el) {
+    var raw = Number(el.dataset.width || 0);
+    var width = Math.max(0, Math.min(100, raw));
+    el.style.width = width + '%';
+  });
+
+  var labelsNode = document.getElementById('graph-labels');
+  var valuesNode = document.getElementById('graph-values');
+  var el = document.getElementById('reservationsChart');
+  if (!labelsNode || !valuesNode || !el || typeof Chart === 'undefined') return;
+
+  var labels = JSON.parse(labelsNode.textContent || '[]');
+  var values = JSON.parse(valuesNode.textContent || '[]');
+  var ctx = el.getContext('2d');
+  var gradient = ctx.createLinearGradient(0, 0, 0, 320);
+  gradient.addColorStop(0, 'rgba(37, 99, 235, 0.30)');
+  gradient.addColorStop(1, 'rgba(37, 99, 235, 0.02)');
+  new Chart(el, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Réservations / jour',
+        data: values,
+        borderColor: '#2563eb',
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: '#2563eb',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        pointHoverRadius: 5,
+        pointRadius: 2.5,
+        borderWidth: 2.5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(15, 23, 42, 0.95)',
+          titleColor: '#e2e8f0',
+          bodyColor: '#f8fafc',
+          displayColors: false,
+          padding: 10,
+          callbacks: {
+            label: function (context) {
+              var val = context.parsed.y || 0;
+              return val + ' réservation' + (val > 1 ? 's' : '');
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1, color: '#64748b' },
+          grid: { color: 'rgba(148, 163, 184, 0.18)' },
+          border: { display: false }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#64748b', maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
+          border: { display: false }
+        }
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

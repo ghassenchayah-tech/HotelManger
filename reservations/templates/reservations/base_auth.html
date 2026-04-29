@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HôtelManager{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    navy:  { DEFAULT:'#1E3A5F', dark:'#0F2744', light:'#2C5282' },
+                    gold:  { DEFAULT:'#C9913D', light:'#E8B96A' },
+                    sidebar: '#0F172A',
+                }
+            }
+        }
+    }
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    {% load static %}
+    <link href="{% static 'reservations/css/style.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<!-- Mobile overlay -->
+<div id="sidebarOverlay" onclick="closeSidebar()"
+     class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+<div class="flex min-h-screen">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════════════ -->
+    <aside id="sidebar"
+           class="fixed top-0 left-0 h-screen w-64 bg-sidebar flex flex-col z-50 overflow-y-auto -translate-x-full lg:translate-x-0">
+
+        <!-- Brand -->
+        <a href="{% if request.user.role == 'client' %}{% url 'client_portal' %}{% elif request.user.is_superuser or request.user.role == 'admin' %}{% url 'dashboard_admin' %}{% elif request.user.role == 'manager' %}{% url 'dashboard_manager' %}{% else %}{% url 'hotel_list' %}{% endif %}"
+           class="flex items-center gap-3 px-5 py-5 border-b border-white/10 no-underline">
+            <div class="w-9 h-9 bg-gradient-to-br from-gold to-gold-light rounded-xl flex items-center justify-center text-white text-base shrink-0 shadow-lg">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            <div>
+                <div class="text-white font-bold text-sm leading-tight">HôtelManager</div>
+                <div class="text-slate-500 text-[10px] uppercase tracking-wider">Réservation hôtelière</div>
+            </div>
+        </a>
+
+        <!-- Nav -->
+        <nav class="px-3 pt-5 flex-1">
+            {% if request.user.role == 'client' %}
+            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest px-3 mb-2">Espace client</p>
+            <a href="{% url 'client_portal' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline transition-all
+               {% if request.resolver_match.url_name == 'client_portal' %}
+                   bg-gold/15 text-gold-light border-l-[3px] border-gold pl-[9px]
+               {% else %}
+                   text-slate-400 hover:bg-white/5 hover:text-white
+               {% endif %}">
+                <i class="bi bi-person-circle w-5 text-center"></i>Mon compte
+            </a>
+            {% else %}
+            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest px-3 mb-2">Navigation</p>
+
+            {% if request.user.is_superuser or request.user.role == 'admin' %}
+            <a href="{% url 'dashboard_admin' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline transition-all
+               {% if request.resolver_match.url_name == 'dashboard_admin' %}
+                   bg-gold/15 text-gold-light border-l-[3px] border-gold pl-[9px]
+               {% else %}
+                   text-slate-400 hover:bg-white/5 hover:text-white
+               {% endif %}">
+                <span class="w-5 text-center text-base leading-none">📊</span>Tableau de bord
+            </a>
+            {% elif request.user.role == 'manager' %}
+            <a href="{% url 'dashboard_manager' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline transition-all
+               {% if request.resolver_match.url_name == 'dashboard_manager' %}
+                   bg-gold/15 text-gold-light border-l-[3px] border-gold pl-[9px]
+               {% else %}
+                   text-slate-400 hover:bg-white/5 hover:text-white
+               {% endif %}">
+                <span class="w-5 text-center text-base leading-none">📊</span>Tableau de bord
+            </a>
+            {% endif %}
+
+            <a href="{% url 'hotel_list' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline transition-all
+               {% if 'hotel' in request.resolver_match.url_name %}
+                   bg-gold/15 text-gold-light border-l-[3px] border-gold pl-[9px]
+               {% else %}
+                   text-slate-400 hover:bg-white/5 hover:text-white
+               {% endif %}">
+                <i class="bi bi-building w-5 text-center"></i>Hôtels
+            </a>
+
+            <a href="{% url 'chambre_list' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline transition-all
+               {% if 'chambre' in request.resolver_match.url_name %}
+                   bg-gold/15 text-gold-light border-l-[3px] border-gold pl-[9px]
+               {% else %}
+                   text-slate-400 hover:bg-white/5 hover:text-white
+               {% endif %}">
+                <i class="bi bi-door-closed w-5 text-center"></i>Chambres
+            </a>
+
+            <a href="{% url 'reservation_list' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline transition-all
+               {% if 'reservation' in request.resolver_match.url_name %}
+                   bg-gold/15 text-gold-light border-l-[3px] border-gold pl-[9px]
+               {% else %}
+                   text-slate-400 hover:bg-white/5 hover:text-white
+               {% endif %}">
+                <i class="bi bi-calendar-check w-5 text-center"></i>Réservations
+            </a>
+
+            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest px-3 mb-2 mt-5">Actions rapides</p>
+
+            {% if request.user.is_superuser or request.user.role == 'admin' %}
+            <a href="{% url 'hotel_create' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+                <i class="bi bi-plus-circle w-5 text-center"></i>Ajouter un hôtel
+            </a>
+            {% endif %}
+            <a href="{% url 'chambre_create' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+                <i class="bi bi-plus-square w-5 text-center"></i>Ajouter une chambre
+            </a>
+            <a href="{% url 'reservation_create' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+                <i class="bi bi-calendar-plus w-5 text-center"></i>Nouvelle réservation
+            </a>
+
+            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest px-3 mb-2 mt-5">Système</p>
+
+            {% if request.user.is_superuser or request.user.role == 'admin' %}
+            <a href="{% url 'utilisateur_list' %}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium mb-1 no-underline transition-all
+               {% if 'utilisateur' in request.resolver_match.url_name %}
+                   bg-gold/15 text-gold-light border-l-[3px] border-gold pl-[9px]
+               {% else %}
+                   text-slate-400 hover:bg-white/5 hover:text-white
+               {% endif %}">
+                <i class="bi bi-people w-5 text-center"></i>Utilisateurs
+            </a>
+            {% endif %}
+            {% endif %}
+        </nav>
+
+        <!-- User Footer -->
+        <div class="p-3 border-t border-white/10">
+            <div class="flex items-center gap-2.5 px-3 mb-1">
+                <div class="w-8 h-8 bg-gradient-to-br from-navy-light to-navy rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+                    {{ user.username|first|upper }}
+                </div>
+                <div>
+                    <div class="text-white text-sm font-semibold leading-tight">{{ user.username }}</div>
+                    <div class="text-slate-500 text-xs">{{ request.user.get_role_display|default:request.user.role }}</div>
+                </div>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit"
+                        class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-white/5 hover:text-red-400 transition-all cursor-pointer border-0 bg-transparent text-left">
+                    <i class="bi bi-box-arrow-left w-5 text-center"></i>Déconnexion
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ══ MAIN ══════════════════════════════════════════════ -->
+    <div class="flex-1 flex flex-col min-h-screen lg:ml-64">
+
+        <!-- Topbar -->
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center px-6 sticky top-0 z-30 gap-4">
+            <button onclick="toggleSidebar()"
+                    class="lg:hidden w-9 h-9 flex items-center justify-center border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition-all">
+                <i class="bi bi-list text-lg"></i>
+            </button>
+            <div class="flex-1 text-sm font-semibold text-slate-700">
+                {% block page_title %}{% endblock %}
+            </div>
+            <div class="flex items-center gap-2">
+                {% block topbar_actions %}{% endblock %}
+            </div>
+        </header>
+
+        <!-- Flash messages -->
+        {% if messages %}
+        <div class="px-6 pt-4 space-y-2">
+            {% for message in messages %}
+            <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium animate-in
+                {% if message.tags == 'success' %}bg-emerald-50 text-emerald-800 alert-success
+                {% elif message.tags == 'error' or message.tags == 'danger' %}bg-red-50 text-red-800 alert-error
+                {% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 alert-warning
+                {% else %}bg-sky-50 text-sky-800 alert-info{% endif %}"
+                 id="msg-{{ forloop.counter }}">
+                {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill shrink-0"></i>
+                {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-exclamation-triangle-fill shrink-0"></i>
+                {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill shrink-0"></i>
+                {% else %}<i class="bi bi-info-circle-fill shrink-0"></i>{% endif %}
+                <span class="flex-1">{{ message }}</span>
+                <button onclick="this.parentElement.remove()" class="text-current opacity-50 hover:opacity-100 bg-transparent border-0 cursor-pointer text-base">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page content -->
+        <main class="flex-1 p-6">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+</div>
+
+<script>
+function toggleSidebar() {
+    const s = document.getElementById('sidebar');
+    const o = document.getElementById('sidebarOverlay');
+    s.classList.toggle('-translate-x-full');
+    o.classList.toggle('hidden');
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.add('-translate-x-full');
+    document.getElementById('sidebarOverlay').classList.add('hidden');
+}
+// Auto-dismiss messages after 5s
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[id^="msg-"]').forEach(el => {
+        setTimeout(() => el.style.opacity === '' && el.remove(), 5000);
+    });
+});
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
